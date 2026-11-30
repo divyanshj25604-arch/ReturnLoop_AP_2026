@@ -1,10 +1,12 @@
 # Return Loop: Team Work Breakdown
 
-This document explains how the work on Return Loop was divided between the three of us: who owns which part, the order the work was done in, and what each commit had to contain.
+This document explains how the work on Return Loop was divided between the four of us: who owns which part, the order the work was done in, and what each commit had to contain.
 
-The project was built as **36 commits, done in a fixed order**. Each commit is one step owned by one person. A step's details (section 7) say what to build and how to know it's finished. The API that the backend and frontend share is defined in [`docs/api.md`](api.md).
+The first version was built as **36 commits, done in a fixed order**. Each commit is one step owned by one person. A step's details (section 7) say what to build and how to know it's finished. The API that the backend and frontend share is defined in [`docs/api.md`](api.md).
 
-**Status:** all 36 steps are complete and on `main`. Fixes made after step 36 are ordinary commits without a step tag.
+Parth Sharma joined the team after step 36. His work is a second phase, **steps 37–44**, covering tooling, CI, security hardening and CSV export. It follows the same rules: one step is one commit, in order.
+
+**Status:** steps 01–36 are complete and on `main`. Steps 37–44 (Parth) are not started yet. Fixes made after step 36 that are not part of a step are ordinary commits without a step tag.
 
 ---
 
@@ -45,8 +47,9 @@ RECEIVED ─► UNDER_INSPECTION ─► EVALUATED ─► DECIDED ─► COMPLETE
 | **DJ** | Divyansh Jha | Backend API, JWT login and roles, warehouse privacy, API tests, end-to-end testing, final README | 01, 06, 08, 10, 13, 15, 18, 20, 22, 24, 27, 30, 33, 35, 36 | 15 |
 | **SR** | Shreyansh Rathaur | Database schema, seed data and setup script; the recommendation engine and its tests and docs | 02, 03, 04, 05, 12, 17, 21, 26 | 8 |
 | **DK** | Devanshi Kumari | The React frontend (every page) and the dashboard SQL | 07, 09, 11, 14, 16, 19, 23, 25, 28, 29, 31, 32, 34 | 13 |
+| **PS** | Parth Sharma | Lint and CI, login rate limiting, security headers, request logging, CSV export, client unit tests (phase 2) | 37, 38, 39, 40, 41, 42, 43, 44 | 8 |
 
-Step 36 (final README) was first given to Shreyansh and later moved to Divyansh.
+Step 36 (final README) was first given to Shreyansh and later moved to Divyansh. Parth joined after step 36, so all of his steps are in phase 2.
 
 ### What each person delivers
 
@@ -70,6 +73,14 @@ Step 36 (final README) was first given to Shreyansh and later moved to Divyansh.
 - Pages: returns list, new return form, return detail (inspection, recommendation cards, accept/override, outcome, cancel), dashboard, admin.
 - Loading, empty and error states across the app.
 - The dashboard SQL queries (`dbms/07_dashboard_queries.sql`).
+
+**Parth (quality, security and tooling, phase 2)**
+- ESLint and Prettier for the backend and the client, with `npm run lint`.
+- A GitHub Actions workflow that sets up Postgres, runs `npm test`, lints and builds the client on every push and pull request.
+- A limit on repeated failed logins, security response headers and a configurable CORS origin.
+- Request logging with a request id on every response.
+- CSV export of the returns list (endpoint and button), honouring filters and warehouse privacy.
+- Vitest unit tests for the client's formatting and status helpers.
 
 ---
 
@@ -236,7 +247,20 @@ Steps were done in this order, one after another. A step started only once every
 | 35 | DJ | `fix: resolve issues found in end-to-end testing [step 35]` |
 | 36 | DJ | `docs: update README with setup, test logins and screenshots [step 36]` |
 
-Totals: DJ 15 · DK 13 · SR 8 (36 steps).
+**Phase 2** (started after step 36 and after `feat/ui-redesign` is merged into `main`):
+
+| Step | Owner | Exact commit message |
+| --- | --- | --- |
+| 37 | PS | `chore: add ESLint and Prettier with npm run lint [step 37]` |
+| 38 | PS | `ci: run lint, API tests and client build on GitHub Actions [step 38]` |
+| 39 | PS | `feat(auth): limit repeated failed logins [step 39]` |
+| 40 | PS | `feat(api): add security headers and configurable CORS origin [step 40]` |
+| 41 | PS | `feat(api): log requests with a request id [step 41]` |
+| 42 | PS | `feat(api): export filtered returns as CSV [step 42]` |
+| 43 | PS | `feat(client): add CSV export button to returns list [step 43]` |
+| 44 | PS | `test(client): add Vitest tests for format and status helpers [step 44]` |
+
+Totals: DJ 15 · DK 13 · SR 8 · PS 8 (44 steps).
 
 ### Why this order: dependencies
 
@@ -270,6 +294,14 @@ The order above respects all of these.
 | 33 | 27, 30 |
 | 35 | everything from 02 to 34 |
 | 36 | 35 |
+| 37 | 36 |
+| 38 | 37 |
+| 39 | 36 |
+| 40 | 36 |
+| 41 | 40 |
+| 42 | 36 |
+| 43 | 42 |
+| 44 | 38 |
 
 **Soft dependencies** (frontend steps). These can be built against the example responses in `docs/api.md` and switched to the real endpoint once it exists:
 
@@ -592,6 +624,71 @@ Match `docs/api.md` section 5.6 exactly:
 - Remove the old "health check only / not yet implemented" text.
 - **Done when:** a teammate following only the README can get the app running and log in.
 
+### Phase 2 (Parth)
+
+Start each of these from an up-to-date `main` that already has `feat/ui-redesign` merged. Steps 43 and 44 touch the redesigned client.
+
+### Step 37 (PS): ESLint and Prettier
+
+- Add ESLint (flat config, `eslint.config.js`) for the backend (CommonJS, Node globals, `node:test` files) and for `client/` (ES modules, browser globals, `eslint-plugin-react` and `eslint-plugin-react-hooks`).
+- Add Prettier with a `.prettierrc` that matches the current style: single quotes, semicolons, 2-space indent, trailing commas `es5`, print width 100.
+- Root scripts: `npm run lint` (backend and client) and `npm run format`. Client script: `npm --prefix client run lint`.
+- Fix every lint error the first run reports. Don't reformat files that already pass.
+- **Done when:** `npm run lint` exits 0, `npm test` and `npm run client:build` still pass, and the setup is described in section 4.
+
+### Step 38 (PS): GitHub Actions CI
+
+- Add `.github/workflows/ci.yml`, triggered on push and pull request to `main`.
+- Job: Node 22, a `postgres:16` service container, `npm ci` at the root and in `client/`, then `npm run db:setup`, `npm run lint`, `npm test` and `npm run client:build`.
+- Use a throwaway `JWT_SECRET` and `DATABASE_URL` set as job `env`. Don't add real secrets.
+- Add a CI status badge to the top of `README.md`.
+- **Done when:** the workflow passes on GitHub for a pull request, and a commit that breaks a test makes it fail.
+
+### Step 39 (PS): Limit repeated failed logins
+
+- In `src/middleware/loginLimiter.js`, count failed logins per IP and email in memory. After `LOGIN_MAX_FAILURES` failures (default 5) inside `LOGIN_WINDOW_MINUTES` (default 15), `POST /api/auth/login` returns `429` with the standard error envelope and a `Retry-After` header, without checking the password.
+- A successful login clears that IP and email's count. No new npm dependency.
+- Add both settings to `src/config/env.js` and `.env.example`. Document the `429` in `docs/api.md` section 5.2.
+- Add `tests/login-limiter.test.js`: five wrong passwords, then `429`; a different email from the same IP still works. Reset the limiter between tests so the rest of the suite is unaffected.
+- **Done when:** the new tests and the full `npm test` pass.
+
+### Step 40 (PS): Security headers and CORS origin
+
+- Add a small middleware in `src/middleware/securityHeaders.js` that sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and removes `X-Powered-By`.
+- Replace `app.use(cors())` with an allow-list read from `CORS_ORIGIN` (comma-separated, default `http://localhost:5173`). Add it to `env.js` and `.env.example`.
+- Add a test that checks the headers on `GET /api/health` and that a request from an origin not on the list gets no `Access-Control-Allow-Origin` header.
+- **Done when:** the tests pass and the frontend still works through the Vite proxy.
+
+### Step 41 (PS): Request logging with a request id
+
+- Add `src/middleware/requestLogger.js`: give every request an id (`crypto.randomUUID()`, or the incoming `X-Request-Id` if present), return it in an `X-Request-Id` response header, and log one line per request when it finishes: method, path, status, time in ms, request id.
+- Don't log while `NODE_ENV=test`, and never log request bodies (they contain passwords).
+- `errorHandler` includes the request id when it logs a 5xx error.
+- **Done when:** every response has `X-Request-Id`, the dev server prints one line per request, and `npm test` output stays clean.
+
+### Step 42 (PS): CSV export of returns
+
+- Add `GET /api/returns/export.csv`. It takes the same `status`, `warehouse_id` and `q` filters as `GET /api/returns`, with no paging (cap at 5,000 rows), and the same warehouse privacy rule: an inspector only gets their own warehouse.
+- Columns: tracking number, SKU, brand, model, category, warehouse code, serial number, reason, return date, status. Escape commas, quotes and new lines properly.
+- Respond with `Content-Type: text/csv; charset=utf-8` and `Content-Disposition: attachment; filename="returns-YYYY-MM-DD.csv"`.
+- Register the route before `/:id` in `return.routes.js`. Reuse the filter builder in `return.model.js` rather than copying it.
+- Document it in `docs/api.md` section 5.6 and add `tests/returns-export.test.js` (filters, privacy, escaping, `401` without a token).
+- **Done when:** the new tests and the full `npm test` pass.
+
+### Step 43 (PS): Export button on the returns list
+
+- Add an **Export CSV** button to the filter bar on `/returns`. It calls the step 42 endpoint through `client/src/api/client.js` with the filters currently applied, with `responseType: 'blob'`, and downloads the file.
+- Disable the button while the request runs, and show the API error message if it fails, like the other buttons (step 34).
+- Style it to match the redesigned filter bar.
+- **Done when:** the downloaded file opens in a spreadsheet and matches the filtered list, for both a supervisor and an inspector.
+
+### Step 44 (PS): Client unit tests
+
+- Add Vitest as a client dev dependency and a `test` script in `client/package.json`. Add `npm run client:test` at the root.
+- Test `client/src/utils/format.js` (dates, rupee formatting with negatives and zero, the signed variant) and `client/src/utils/status.js` (every status label, plus an unknown status).
+- Add `npm run client:test` to the CI workflow from step 38.
+- **Done when:** the client tests pass locally and in CI.
+
 ---
 
 ## 8. How to run the project
@@ -604,6 +701,8 @@ npm run db:setup              # from step 05
 npm run dev                   # backend on http://localhost:3000
 npm run client:dev            # frontend on http://localhost:5173 (from step 07)
 npm test
+npm run lint                  # from step 37
+npm run client:test           # from step 44
 ```
 
 Log in with any seeded account (listed at the top of `dbms/04_seed.sql`) and the password `Devanshi1234`.

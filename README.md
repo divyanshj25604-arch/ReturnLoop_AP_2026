@@ -210,6 +210,7 @@ ReturnLoop_AP_2026/
 | Divyansh Jha | Backend API, JWT auth, API tests, end-to-end fixes |
 | Shreyansh Rathaur | Database schema and seed data, recommendation engine |
 | Devanshi Kumari | React frontend, dashboard SQL, ER diagram and query analysis |
+| Parth Sharma | Lint and CI, login rate limiting, security headers, request logging, CSV export, client tests (phase 2, steps 37–44, in progress) |
 
 How the work was split and ordered is in [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md).
 
